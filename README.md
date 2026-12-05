@@ -75,3 +75,23 @@ npm run dev
 - 各模块的校验和状态流转位于对应的服务文件中。
 - 列表接口统一返回 `{ items, total, page, size }`，动作接口统一返回 `{ ok, message }`。
 - 状态流转只允许在 `app/services` 里改，路由层不做业务判断。
+
+## 火情结论与调度资格（松岭东坡专项）
+
+- 火情报告的确认/排除终态在 `app/services/fire_report.py` 的 `ACTION_RULES` 中
+  严格分开：`确认火情→已确认`、`排除火情→已排除`、`判定误报→误报`；前端
+  `src/data/modules.ts` 的 `actionTargets` 必须保持一致。
+- 调度下达指令由 `app/services/fire_conclusion.py` 统一校验关联火点的**当前唯一
+  有效结论凭条**：只有「已确认」可签发；凭条失效（转排除/误报/未核实）时拒发，
+  原指令不改状态并写 `qualification_hold` 留指挥席查因。
+- 手机 `确认出发` 生成待回执的出发请求，可 `挂起出发请求`；窗口内班长可用
+  `上报出动实况` 署名上报真实位置。结论变更后原单按是否实际出动分流：已出动
+  续报位置并收 `待复核回执`，未出发收 `停派回执`（转已撤回），事实不明收
+  `待复核回执`（转待复核）。
+- 查核接口：`GET /api/dispatch_order/{id}/trace`（终态/凭条/回执/续办责任/
+  同火点凭条追查）、`GET /api/diagnose/confirm-exclude-root-cause`（共用入口
+  根因对照）；前端扑救调度工作台有「查核链路/回执」与「共用入口根因查核」面板。
+- 端到端验收（仅标准库）：后端启动后执行
+  `backend/.venv/bin/python backend/scripts/verify_songling_scenario.py main`
+  （另有 `stop`、`unknown` 两个分支场景，`--base-url` 可指定服务地址）。
+

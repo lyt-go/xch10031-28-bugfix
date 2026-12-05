@@ -1,9 +1,15 @@
 """模块服务基类：共享查询、登记、动作和统计骨架，业务差异留在各模块文件。"""
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 
 from app.store import store
+
+
+def now_text() -> str:
+    """统一的业务时间戳格式（与种子数据的 YYYY-MM-DD HH:MM 风格一致）。"""
+    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
 
 class BaseModuleService:
@@ -64,11 +70,22 @@ class BaseModuleService:
         rows.append(entry)
         return entry, []
 
-    def run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
+    def run_action(
+        self,
+        entry_id: int,
+        action: str,
+        ctx: dict[str, Any] | None = None,
+    ) -> tuple[dict[str, Any] | None, str]:
         with store.edit(self.MODULE):
-            return self._run_action(entry_id, action)
+            return self._run_action(entry_id, action, ctx or {})
 
-    def _run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
+    def _run_action(
+        self,
+        entry_id: int,
+        action: str,
+        ctx: dict[str, Any] | None = None,
+    ) -> tuple[dict[str, Any] | None, str]:
+        ctx = ctx or {}
         entry = store.find(self.MODULE, entry_id)
         if entry is None:
             return None, f"{self.ENTITY} {entry_id} 不存在或已归档"

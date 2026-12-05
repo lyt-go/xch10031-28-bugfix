@@ -1,6 +1,4 @@
 """业务路由汇总：所有模块共用一套资源路由，由领域服务完成分派。"""
-from __future__ import annotations
+from app.routers import dashboard, diagnose, dispatch_workflow, resource
 
-from app.routers import resource, dashboard
-
-ROUTERS = [dashboard, resource]
+ROUTERS = [dashboard, diagnose, dispatch_workflow, resource]

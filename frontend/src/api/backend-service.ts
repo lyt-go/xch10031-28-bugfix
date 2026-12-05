@@ -34,14 +34,40 @@ export async function createEntry(
   return await response.json()
 }
 
+export type ActionContext = {
+  remark?: string
+  actor?: string
+  seat?: string
+  channel?: string
+  context?: Record<string, unknown>
+}
+
 export async function runAction(
   key: string,
   id: number,
   action: string,
+  ctx: ActionContext = {},
 ): Promise<ActionResult> {
   const response = await request(`/api/${key}/${id}/actions`, {
     method: 'POST',
-    body: JSON.stringify({ action }),
+    body: JSON.stringify({ action, ...ctx }),
+  })
+  return await response.json()
+}
+
+export async function fetchTrace(path: string): Promise<Record<string, unknown>> {
+  const response = await request(path)
+  if (!response.ok) throw new Error('查核视图读取失败')
+  return await response.json()
+}
+
+export async function postWorkflow(
+  path: string,
+  body: Record<string, unknown>,
+): Promise<ActionResult> {
+  const response = await request(path, {
+    method: 'POST',
+    body: JSON.stringify(body),
   })
   return await response.json()
 }
